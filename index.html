@@ -3471,7 +3471,7 @@ Rihla
 <div class="product-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
 <span class="tag">Protection</span>
 <h3>Roqya</h3>
-<p>Les versets de la roqya (Fatiha, Ayat al-Kursi, Ikhlas, Falaq, Nas…) récités verset par verset, avec une vidéo de roqya.</p>
+<p>Les versets de la roqya (Fatiha, Ayat al-Kursi, Ikhlas, Falaq, Nas…) récités en MP3, avec la roqya complète de Saud Al-Fayez.</p>
 <span class="expand-hint">Écouter →</span>
 </button>
 <button class="overview-card" data-view="view-recit">
@@ -3900,25 +3900,6 @@ html[data-theme="dark"] #view-recit #rcPartial{color:#e8c766}
 </div>
 <div class="rq-box"><h3>Récitateur</h3><div id="rqReciters"></div></div>
 <div class="rq-box"><h3>Versets</h3><ol id="rqList"></ol></div>
-<div class="rq-box"><h3>Vidéo de roqya · Saoud Al-Fayz</h3>
-<div id="rqVideo" style="position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000">
-<button type="button" class="rq-tile" style="position:absolute;inset:0;width:100%;height:100%;border-radius:0;font-size:1rem" onclick="rqLoadVideo()">▶ Charger la vidéo</button>
-</div>
-<p class="rq-note" style="margin:10px 0 0"><a href="https://www.youtube.com/watch?v=5vA494dVKuw" target="_blank" rel="noopener" style="color:#e8c766">Ouvrir sur YouTube</a></p></div>
-<script>
-function rqLoadVideo(){
-  var c = document.getElementById('rqVideo'); if(!c) return;
-  if(window.roqyaStop) window.roqyaStop();
-  if(window.__rihlaPlayer) window.__rihlaPlayer.pause();
-  var f = document.createElement('iframe');
-  f.src = 'https://www.youtube-nocookie.com/embed/5vA494dVKuw?rel=0&playsinline=1';
-  f.title = 'Roqya';
-  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-  f.allowFullscreen = true;
-  f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0';
-  c.textContent = ''; c.appendChild(f);
-}
-</script>
 </section>
 </div>
 <!-- VUE QUR'AN (mushaf 604 pages + tous les récitateurs, fusionnés) -->
@@ -28993,7 +28974,14 @@ document.addEventListener('visibilitychange', function(){
   const SPEC = [[1,1,7],[2,255,255],[2,285,286],[3,26,27],[17,80,82],[112,1,4],[113,1,5],[114,1,6]];
   const ITEMS = [];
   SPEC.forEach(function(x){ for(let n = x[1]; n <= x[2]; n++) ITEMS.push({ s: x[0], a: n, g: OFF[x[0]] + n }); });
-  const REC = [['alafasy','Mishary Alafasy'],['sudais','Abdul Rahman Al-Sudais'],['shuraim','Saud Al-Shuraim'],['maher','Maher Al-Muaiqly'],['ajamy','Ahmed Al-Ajmi']];
+  const FAYEZ_ROQYA = [
+    { title: 'الرقية الشرعية (كاملة)', file: '121%20%20%D8%B1%D9%82%D9%8A%D9%87%20%D8%B4%D8%B1%D8%B9%D9%8A%D9%87%20%D8%B3%D8%B9%D9%88%D8%AF%20%D8%A7%D9%84%D9%81%D8%A7%D9%8A%D8%B2.mp3' },
+    { title: 'رقية علاج السحر والمس والعين', file: '122%20%20%D8%A7%D9%84%D8%B1%D9%82%D9%8A%D8%A9%20%D8%A7%D9%84%D8%B4%D8%B1%D8%B9%D9%8A%D8%A9%20%D8%B3%D8%B9%D9%88%D8%AF%20%D8%A7%D9%84%D9%81%D8%A7%D9%8A%D8%B2%20%D9%84%D8%B9%D9%84%D8%A7%D8%AC%20%D8%A7%D9%84%D8%B3%D8%AD%D8%B1%20%D9%88%D8%A7%D9%84%D9%85%D8%B3%20%D9%88%D8%A7%D9%84%D8%B9%D9%8A%D9%86%20%D9%88%D8%A7%D9%84%D8%AD%D8%B3%D8%AF%20%D9%88%D8%B6%D9%8A%D9%82%20%D8%A7%D9%84%D9%86%D9%81%D8%B3%20%D9%88%D8%A7%D9%84%D8%AD%D8%B2%D9%86%20%D9%88%D8%A7%D9%84%D8%A7%D9%83%D8%AA%D8%A6%D8%A7%D8%A8.mp3' },
+    { title: 'رقية طاردة السحر والعين', file: '123%20%20%D8%A7%D9%84%D8%B1%D9%82%D9%8A%D8%A9%20%D8%A7%D9%84%D8%B4%D8%B1%D8%B9%D9%8A%D8%A9%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D8%B9%D9%88%D8%AF%20%D8%A7%D9%84%D9%81%D8%A7%D9%8A%D8%B2%20-%20%D8%B7%D8%A7%D8%B1%D8%AF%D8%A9%20%D8%A7%D9%84%D8%B3%D8%AD%D8%B1%20%D9%88%D8%A7%D9%84%D8%B9%D9%8A%D9%86.mp3' }
+  ];
+  const FAYEZ_BASE = 'https://archive.org/download/20230901_202309/';
+  const REC = [['alafasy','Mishary Alafasy'],['sudais','Abdul Rahman Al-Sudais'],['shuraim','Saud Al-Shuraim'],['maher','Maher Al-Muaiqly'],['ajamy','Ahmed Al-Ajmi'],['fayez','Saud Al-Fayez']];
+
   const RATES = [0.75,1,1.25,1.5];
   let rec = 'alafasy', idx = 0, loop = true, rate = 1, active = false;
   try{ const k = localStorage.getItem('rihla_roqya_rec'); if(REC.some(function(r){ return r[0] === k; })) rec = k; }catch(e){}
@@ -29003,10 +28991,23 @@ document.addEventListener('visibilitychange', function(){
   const recName = function(){ return (REC.filter(function(r){ return r[0] === rec; })[0] || [])[1] || ''; };
 
   function urlsFor(it){
+    if(rec === 'fayez'){
+      const tr = FAYEZ_ROQYA[idx] || FAYEZ_ROQYA[0];
+      return tr ? [FAYEZ_BASE + tr.file] : [];
+    }
     const s = MUSHAF_AUDIO_SOURCES[rec] || {}, u = [];
     if(s.every) u.push('https://everyayah.com/data/' + s.every + '/' + pad(it.s) + pad(it.a) + '.mp3');
     if(s.net){ u.push('https://cdn.islamic.network/quran/audio/128/' + s.net + '/' + it.g + '.mp3'); u.push('https://cdn.islamic.network/quran/audio/64/' + s.net + '/' + it.g + '.mp3'); }
     return u;
+  }
+  function listLen(){ return rec === 'fayez' ? FAYEZ_ROQYA.length : ITEMS.length; }
+  function renderList(){
+    if(!$('rqList')) return;
+    if(rec === 'fayez'){
+      $('rqList').innerHTML = FAYEZ_ROQYA.map(function(tr, i){ return '<li data-fayez="'+i+'"><span>'+tr.title+'</span><span>MP3</span></li>'; }).join('');
+    } else {
+      $('rqList').innerHTML = ITEMS.map(function(it){ return '<li><span>' + NAMES[it.s] + '</span><span>' + it.s + ':' + it.a + '</span></li>'; }).join('');
+    }
   }
   function paint(){
     const p = window.__rihlaPlayer, playing = !!(p && active && !p.paused);
@@ -29026,7 +29027,8 @@ document.addEventListener('visibilitychange', function(){
     try{
       const it = ITEMS[idx];
       if('mediaSession' in navigator && typeof MediaMetadata !== 'undefined'){
-        navigator.mediaSession.metadata = new MediaMetadata({ title: 'Roqya · ' + NAMES[it.s] + ' ' + it.a, artist: recName(), album: 'Rihla · الرقية الشرعية' });
+        var _title = (rec === 'fayez' && FAYEZ_ROQYA[idx]) ? ('Roqya · ' + FAYEZ_ROQYA[idx].title) : ('Roqya · ' + NAMES[it.s] + ' ' + it.a);
+        navigator.mediaSession.metadata = new MediaMetadata({ title: _title, artist: recName(), album: 'Rihla · الرقية الشرعية' });
         const m = navigator.mediaSession;
         m.setActionHandler('play', function(){ const p = window.__rihlaPlayer; if(p) p.play().catch(function(){}); });
         m.setActionHandler('pause', function(){ const p = window.__rihlaPlayer; if(p) p.pause(); });
@@ -29037,10 +29039,10 @@ document.addEventListener('visibilitychange', function(){
     }catch(e){}
   }
   function go(i, t){
-    if(i >= ITEMS.length){ if(loop) i = 0; else { stopSelf(); return; } }
+    if(i >= listLen()){ if(loop) i = 0; else { stopSelf(); return; } }
     if(i < 0) i = 0;
     t = t || 0;
-    const urls = urlsFor(ITEMS[i]);
+    const urls = urlsFor(ITEMS[i] || ITEMS[0] || {s:1,a:1,g:1});
     if(t >= urls.length){ go(i + 1, 0); return; }
     if(!active){ try{ if(window.recitStop) window.recitStop(); if(typeof stopMushafAudio === 'function') stopMushafAudio(); }catch(e){} active = true; }
     idx = i;
@@ -29064,11 +29066,12 @@ document.addEventListener('visibilitychange', function(){
     if(!$('rqPlay') || $('rqPlay').dataset.ready) return;
     $('rqPlay').dataset.ready = '1';
     $('rqReciters').innerHTML = REC.map(function(r){ return '<button class="rq-rec" data-k="' + r[0] + '">' + r[1] + '</button>'; }).join('');
-    $('rqList').innerHTML = ITEMS.map(function(it){ return '<li><span>' + NAMES[it.s] + '</span><span>' + it.s + ':' + it.a + '</span></li>'; }).join('');
+    renderList();
     $('rqReciters').addEventListener('click', function(e){
       const b = e.target.closest('.rq-rec'); if(!b) return;
       rec = b.dataset.k; try{ localStorage.setItem('rihla_roqya_rec', rec); }catch(_e){}
-      if(active) go(idx, 0); else paint();
+      idx = 0; renderList(); paint();
+      if(active) go(0, 0);
     });
     $('rqList').addEventListener('click', function(e){ const li = e.target.closest('li'); if(li) go(Array.prototype.indexOf.call($('rqList').children, li), 0); });
     $('rqPlay').onclick = function(){ const p = window.__rihlaPlayer; if(active && p && !p.paused) p.pause(); else if(active && p && p.src) p.play().catch(function(){ go(idx, 0); }); else go(idx, 0); };
