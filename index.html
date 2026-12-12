@@ -3478,7 +3478,7 @@ Rihla
 <div class="product-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></div>
 <span class="tag">Audio · multi-riwāya</span>
 <h3>Audiothèque</h3>
-<p>Hafs, Warsh, Qālūn et autres lectures — récitateurs réputés, dont Saud Al-Fayez.</p>
+<p>Warsh, Qālūn et Saud Al-Fayez — sans doublon avec la section récitation.</p>
 <span class="expand-hint">Écouter →</span>
 </button>
 <button class="overview-card overview-card-featured" data-view="view-tafsir">
@@ -28832,7 +28832,7 @@ document.addEventListener('visibilitychange', function(){
   const NM = ['Al-Fatiha','Al-Baqara','Al Imran','An-Nisa','Al-Ma\u2019ida','Al-An\u2019am','Al-A\u2019raf','Al-Anfal','At-Tawba','Yunus','Hud','Yusuf','Ar-Ra\u2019d','Ibrahim','Al-Hijr','An-Nahl','Al-Isra','Al-Kahf','Maryam','Ta-Ha','Al-Anbiya','Al-Hajj','Al-Mu\u2019minun','An-Nur','Al-Furqan','Ash-Shu\u2019ara','An-Naml','Al-Qasas','Al-\u2019Ankabut','Ar-Rum','Luqman','As-Sajda','Al-Ahzab','Saba','Fatir','Ya-Sin','As-Saffat','Sad','Az-Zumar','Ghafir','Fussilat','Ash-Shura','Az-Zukhruf','Ad-Dukhan','Al-Jathiya','Al-Ahqaf','Muhammad','Al-Fath','Al-Hujurat','Qaf','Adh-Dhariyat','At-Tur','An-Najm','Al-Qamar','Ar-Rahman','Al-Waqi\u2019a','Al-Hadid','Al-Mujadila','Al-Hashr','Al-Mumtahana','As-Saff','Al-Jumu\u2019a','Al-Munafiqun','At-Taghabun','At-Talaq','At-Tahrim','Al-Mulk','Al-Qalam','Al-Haqqa','Al-Ma\u2019arij','Nuh','Al-Jinn','Al-Muzzammil','Al-Muddaththir','Al-Qiyama','Al-Insan','Al-Mursalat','An-Naba','An-Nazi\u2019at','\u2019Abasa','At-Takwir','Al-Infitar','Al-Mutaffifin','Al-Inshiqaq','Al-Buruj','At-Tariq','Al-A\u2019la','Al-Ghashiya','Al-Fajr','Al-Balad','Ash-Shams','Al-Layl','Ad-Duha','Ash-Sharh','At-Tin','Al-\u2019Alaq','Al-Qadr','Al-Bayyina','Az-Zalzala','Al-\u2019Adiyat','Al-Qari\u2019a','At-Takathur','Al-\u2019Asr','Al-Humaza','Al-Fil','Quraysh','Al-Ma\u2019un','Al-Kawthar','Al-Kafirun','An-Nasr','Al-Masad','Al-Ikhlas','Al-Falaq','An-Nas'];
   const W2 = 'https://media.way2quran.com/';
   const pad = function(n){ return String(n).padStart(3,'0'); };
-  const ACH = [1,6,13,14,15,16,17,18,23,25,35,36,37,44,45,46,47,48,49,50,52,53,54,55,56,57,58,59,79,80,82,87,91,92,93,94,95,96];
+  const ACH = [1,17,33,38,46,47,49,58,59,60,61,64,67,68,69,70,71,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114];
   function w2(slug, name, riwayaPath, label){
     return { k: slug + '-' + (riwayaPath||'warsh'), n: name, t: (label||'Warsh') + ' · 114 sourates', s: null,
       u: function(n){ return [W2 + slug + '/' + riwayaPath + '/' + pad(n) + '.mp3', W2 + slug + '/' + riwayaPath + '/' + n + '.mp3']; } };
@@ -28857,34 +28857,18 @@ document.addEventListener('visibilitychange', function(){
   const FAYEZ_SURAS = Object.keys(FAYEZ_FILES).map(Number).sort(function(a,b){return a-b;});
   const FAYEZ_BASE = 'https://archive.org/download/20230901_202309/';
   const REC = [
-    // Hafs
-    mp3q('https://server8.mp3quran.net/afs', 'Mishary Rashid Alafasy', 'Hafs'),
-    mp3q('https://server11.mp3quran.net/sds', 'Abdul Rahman Al-Sudais', 'Hafs'),
-    mp3q('https://server7.mp3quran.net/shur', 'Saud Al-Shuraim', 'Hafs'),
-    mp3q('https://server12.mp3quran.net/maher', 'Maher Al-Muaiqly', 'Hafs'),
-    mp3q('https://server13.mp3quran.net/husr', 'Mahmoud Khalil Al-Husary', 'Hafs'),
-    mp3q('https://server7.mp3quran.net/basit', 'Abdul Basit Abdus-Samad', 'Hafs'),
-    mp3q('https://server10.mp3quran.net/ajm', 'Ahmed Al-Ajamy', 'Hafs'),
-    mp3q('https://server11.mp3quran.net/yasser', 'Yasser Al-Dosari', 'Hafs'),
-    // Saud Al-Fayez (Hafs, partial)
+    // Hafs (absents de la section récitation principale)
     { k: 'saud-fayez', n: 'Saud Al-Fayez', t: 'Hafs · ' + FAYEZ_SURAS.length + ' sourates', s: FAYEZ_SURAS,
       u: function(n){ return FAYEZ_FILES[n] ? [FAYEZ_BASE + FAYEZ_FILES[n]] : []; } },
-    // Warsh
+    // Warsh (liens vérifiés)
     { k: 'achoura', n: 'Abdul Muttalib Ibn Achoura', t: 'Warsh · Asbahani · ' + ACH.length + ' sourates', s: ACH,
-      u: function(n){ return ['https://podcasts.qurancentral.com/abdul-muttalib-ibn-achoura-asbahani/abdul-muttalib-ibn-achoura-' + pad(n) + '.mp3']; } },
-    w2('mahmoud-khalil-al-hosary','Mahmoud Khalil Al-Husary','warsh-an-nafi','Warsh'),
+      u: function(n){ return ['https://archive.org/download/alfirdwsiy1433_gmt55735537yriyjdfjy54w454eryyiail_058_201709/' + pad(n) + '.mp3']; } },
     w2('ahmed-al-haddad','Ahmed Al-Haddad','warsh-an-nafi','Warsh'),
-    w2('abdul-basit-abdul-samad','Abdul Basit Abdus-Samad','warsh-an-nafi','Warsh'),
-    w2('mishary-alafasy','Mishary Alafasy','warsh-an-nafi','Warsh'),
     w2('abdul-aziz-shym','Abdul Aziz Suhaim','warsh-an-nafi','Warsh'),
-    w2('bilal-saif','Bilal Saif','warsh-an-nafi','Warsh'),
     w2('ibrahim-al-dosari','Ibrahim Al-Dosari','warsh-an-nafi','Warsh'),
-    w2('younes-souilass','Younes Souilass','warsh-an-nafi','Warsh'),
     w2('hisham-al-haraz','Hisham Al-Haraz','warsh-an-nafi','Warsh'),
     w2('abdulaziz-shukri','Abdulaziz Shukri','warsh-an-nafi','Warsh'),
-    w2('bilal-ben-mahmoud','Bilal Ben Mahmoud','warsh-an-nafi','Warsh'),
     // Qālūn
-    w2('mahmoud-khalil-al-hosary','Mahmoud Khalil Al-Husary','qalun-an-nafi','Qālūn'),
     w2('ahmed-al-haddad','Ahmed Al-Haddad','qalun-an-nafi','Qālūn')
   ];
   let ri = 0, sn = 0, loop = false, rate = 1, active = false;
