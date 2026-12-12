@@ -3347,7 +3347,7 @@ Rihla
 <button class="nav-link" data-view="view-prophete" data-i18n="nav_prophets">Histoires des Prophètes</button>
 <button class="nav-link" data-view="view-coran" data-i18n="nav_quran">Qur'an</button>
 <button class="nav-link" data-view="view-roqya">Roqya</button>
-<button class="nav-link" data-view="view-recit">Audiothèque</button>
+<button class="nav-link" data-view="view-recit">Warsh</button>
 <button class="nav-link" data-view="view-tafsir" data-i18n="nav_tafsir">Tafsir</button>
 <button class="nav-link" data-view="view-suivi" data-i18n="nav_track">Suivi</button>
 <button class="nav-link" data-view="view-home" data-scroll-to="tarifs" data-i18n="nav_pricing">Tarifs</button>
@@ -3471,14 +3471,14 @@ Rihla
 <div class="product-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
 <span class="tag">Protection</span>
 <h3>Roqya</h3>
-<p>Les versets de la roqya (Fatiha, Ayat al-Kursi, Ikhlas, Falaq, Nas…) récités en MP3, avec la roqya complète de Saud Al-Fayez.</p>
+<p>Les versets de la roqya (Fatiha, Ayat al-Kursi, Ikhlas, Falaq, Nas…) récités verset par verset, et la roqya complète de Saoud Al-Fayz en MP3.</p>
 <span class="expand-hint">Écouter →</span>
 </button>
 <button class="overview-card" data-view="view-recit">
 <div class="product-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></div>
-<span class="tag">Audio · multi-riwāya</span>
-<h3>Audiothèque</h3>
-<p>Warsh, Qālūn et Saud Al-Fayez — sans doublon avec la section récitation.</p>
+<span class="tag">Audio · Warsh</span>
+<h3>Audiothèque Warsh</h3>
+<p>Sourates en riwaya Warsh par plusieurs récitateurs, dont Abdul Muttalib Ibn Achoura (enregistrements partiels).</p>
 <span class="expand-hint">Écouter →</span>
 </button>
 <button class="overview-card overview-card-featured" data-view="view-tafsir">
@@ -3839,8 +3839,8 @@ html[data-theme="dark"] #view-recit #rcPartial{color:#e8c766}
 #view-recit .rq-msg{font-size:.82rem;color:#e8c766;text-align:center;min-height:1.2em;margin:6px 0 0}
 </style>
 <section class="rq-wrap">
-<h2>تلاوات</h2>
-<p class="rq-note">Hafs · Warsh · Qālūn et autres lectures. Les sourates grisées ne sont pas disponibles pour ce récitateur (enregistrement manquant ou non publié).</p>
+<h2>تلاوات ورش</h2>
+<p class="rq-note">Récitations en riwaya Warsh. Les sourates grisées ne sont pas disponibles pour ce récitateur : soit il ne les a pas récitées, soit nous n'avons pas pu retrouver leur enregistrement.</p>
 <p class="rq-note" id="rcPartial" style="display:none"></p>
 <div class="rq-card">
 <div id="rcNow" style="text-align:center;font-weight:600;min-height:1.4em">Choisis une sourate</div>
@@ -3900,6 +3900,19 @@ html[data-theme="dark"] #view-recit #rcPartial{color:#e8c766}
 </div>
 <div class="rq-box"><h3>Récitateur</h3><div id="rqReciters"></div></div>
 <div class="rq-box"><h3>Versets</h3><ol id="rqList"></ol></div>
+<div class="rq-box" id="fzBox"><h3>Roqya complète · Saoud Al-Fayz (MP3)</h3>
+<div id="fzNow" style="text-align:center;font-weight:600;min-height:1.4em">الرقية الشرعية · سعود الفايز</div>
+<input type="range" id="fzSeek" min="0" max="100" step="0.1" value="0" aria-label="Position" style="margin-top:12px">
+<div class="rq-times"><span id="fzCur">0:00</span><span id="fzDur">0:00</span></div>
+<div class="rq-ctrl">
+<button class="rq-ico" id="fzBack" aria-label="Reculer de 10 secondes">⟲10</button>
+<button class="rq-play" id="fzPlay" aria-label="Lecture">▶</button>
+<button class="rq-ico" id="fzFwd" aria-label="Avancer de 10 secondes">10⟳</button>
+</div>
+<div class="rq-tiles"><button class="rq-tile" id="fzRate">1.0x · Vitesse</button><button class="rq-tile" id="fzLoop">Répéter en boucle</button></div>
+<p class="rq-note" id="fzMsg" style="margin:10px 0 0;min-height:1.2em;color:#e8c766;opacity:1"></p>
+<p class="rq-note" style="margin:6px 0 0">La lecture continue écran verrouillé ou dans une autre application.</p>
+</div>
 </section>
 </div>
 <!-- VUE QUR'AN (mushaf 604 pages + tous les récitateurs, fusionnés) -->
@@ -28591,13 +28604,25 @@ function highlightMushafAyah(idx){
 }
 
 let mushafPlayGen = 0;
+let mushafFailStreak = 0;
 let mushafPreload = null;
 const mushafAudioPool = new Set();
 
 function mushafKillAllAudio(keep){
+  const shared = window.__rihlaPlayer;
   mushafAudioPool.forEach(function(a){
     if(a === keep) return;
     try{
+      if(a === shared){
+        // Lecteur partagé : s'il sert à Roqya / Warsh / Roqya complète, on n'y touche pas.
+        if(mushafAudio !== a) return;
+        a.onended = null; a.onerror = null; a.ontimeupdate = null;
+        a.onloadedmetadata = null; a.onplay = null; a.onpause = null;
+        // Surtout PAS removeAttribute('src') + load() ici : entre deux versets cela
+        // détruisait la session audio et coupait la lecture écran verrouillé.
+        if(!a.paused) a.pause();
+        return;
+      }
       a.onended = null;
       a.onerror = null;
       a.ontimeupdate = null;
@@ -28625,6 +28650,9 @@ function stopMushafAudio(){
 }
 
 function mushafPreloadNext(idx, mode){
+  // Désactivé : l'élément préchargé n'était jamais réutilisé (reuse = false) et
+  // doublait le trafic réseau. Le lecteur partagé enchaîne les versets seul.
+  return;
   if(mode === 'surah') return;
   const next = idx + 1;
   if(next >= mushafAyahs.length) return;
@@ -28763,8 +28791,10 @@ async function mushafAdvanceToNextSurah(currentSurah, expectedGen){
     console.error('Transition sourate suivante', err);
     if(expectedGen == null || expectedGen === mushafPlayGen){
       const info = document.getElementById('mushafAudioInfo');
-      if(info) info.textContent = 'Impossible de charger la sourate suivante';
-      mushafPlaying = false;
+      // L'audio de la sourate suivante est déjà lancé : seul l'affichage de la page a échoué.
+      const stillPlaying = !!(mushafAudio && !mushafAudio.paused);
+      if(info && !stillPlaying) info.textContent = 'Impossible de charger la sourate suivante';
+      mushafPlaying = stillPlaying;
     }
   }
 }
@@ -28807,8 +28837,30 @@ function mushafGetPlayer(){
   };
   a.addEventListener('timeupdate', function(){ const n = Date.now(); if(n - last > 1000){ last = n; upd(); } });
   ['loadedmetadata','durationchange','ratechange','seeked'].forEach(function(ev){ a.addEventListener(ev, upd); });
+  a.addEventListener('play', function(){
+    window.__rihlaWant = true; window.__rihlaPausedHidden = false;
+    try{ if(navigator.mediaSession) navigator.mediaSession.playbackState = 'playing'; }catch(e){}
+  });
+  a.addEventListener('pause', function(){
+    window.__rihlaPausedHidden = !!document.hidden;
+    try{ if(navigator.mediaSession) navigator.mediaSession.playbackState = 'paused'; }catch(e){}
+  });
   window.__rihlaPlayer = a;
   return a;
+}
+/* Coordination des lecteurs (Mushaf, Warsh, Roqya versets, Roqya complète) sur UN seul <audio> */
+window.__rihlaWant = false;          // l'utilisateur veut que ça joue (faux après une pause volontaire)
+window.__rihlaPausedHidden = false;  // le dernier « pause » est arrivé pendant que la page était masquée
+function rihlaPause(p){
+  window.__rihlaWant = false;
+  p = p || window.__rihlaPlayer;
+  try{ if(p) p.pause(); }catch(e){}
+}
+function rihlaStopOthers(except){
+  try{ if(except !== 'roqya' && window.roqyaStop) window.roqyaStop(); }catch(e){}
+  try{ if(except !== 'recit' && window.recitStop) window.recitStop(); }catch(e){}
+  try{ if(except !== 'fayz' && window.fayzStop) window.fayzStop(); }catch(e){}
+  try{ if(except !== 'mushaf' && typeof stopMushafAudio === 'function') stopMushafAudio(); }catch(e){}
 }
 function rihlaBindSeekHandlers(){
   const m = navigator.mediaSession;
@@ -28818,13 +28870,20 @@ function rihlaBindSeekHandlers(){
   set('seekbackward', function(d){ const p = P(); if(p) p.currentTime = Math.max(0, p.currentTime - ((d && d.seekOffset) || 10)); });
   set('seekforward', function(d){ const p = P(); if(p && isFinite(p.duration)) p.currentTime = Math.min(p.duration, p.currentTime + ((d && d.seekOffset) || 10)); });
   set('seekto', function(d){ const p = P(); if(!p || d.seekTime == null) return; if(d.fastSeek && p.fastSeek) p.fastSeek(d.seekTime); else p.currentTime = d.seekTime; });
-  set('stop', function(){ const p = P(); if(p) p.pause(); });
+  set('stop', function(){ const p = P(); if(p) rihlaPause(p); });
 }
-document.addEventListener('visibilitychange', function(){
+/* Retour au premier plan : si le système a suspendu l'audio pendant que la page était masquée
+   (verrouillage d'écran, changement d'app) et que l'utilisateur n'a pas mis pause, on reprend.
+   Valable pour TOUS les lecteurs (avant : seulement le mushaf). */
+function rihlaResumeIfNeeded(){
   if(document.visibilityState !== 'visible') return;
   const p = window.__rihlaPlayer;
-  if(p && p.src && p.paused && !p.ended && typeof mushafPlaying !== 'undefined' && mushafPlaying) p.play().catch(function(){});
-});
+  if(p && window.__rihlaWant && window.__rihlaPausedHidden && p.src && p.paused && !p.ended){
+    p.play().catch(function(){});
+  }
+}
+document.addEventListener('visibilitychange', rihlaResumeIfNeeded);
+window.addEventListener('pageshow', rihlaResumeIfNeeded);
 
 
 /* ===== Page Récitations (Warsh) : catalogue avec sourates disponibles par récitateur ===== */
@@ -28832,44 +28891,15 @@ document.addEventListener('visibilitychange', function(){
   const NM = ['Al-Fatiha','Al-Baqara','Al Imran','An-Nisa','Al-Ma\u2019ida','Al-An\u2019am','Al-A\u2019raf','Al-Anfal','At-Tawba','Yunus','Hud','Yusuf','Ar-Ra\u2019d','Ibrahim','Al-Hijr','An-Nahl','Al-Isra','Al-Kahf','Maryam','Ta-Ha','Al-Anbiya','Al-Hajj','Al-Mu\u2019minun','An-Nur','Al-Furqan','Ash-Shu\u2019ara','An-Naml','Al-Qasas','Al-\u2019Ankabut','Ar-Rum','Luqman','As-Sajda','Al-Ahzab','Saba','Fatir','Ya-Sin','As-Saffat','Sad','Az-Zumar','Ghafir','Fussilat','Ash-Shura','Az-Zukhruf','Ad-Dukhan','Al-Jathiya','Al-Ahqaf','Muhammad','Al-Fath','Al-Hujurat','Qaf','Adh-Dhariyat','At-Tur','An-Najm','Al-Qamar','Ar-Rahman','Al-Waqi\u2019a','Al-Hadid','Al-Mujadila','Al-Hashr','Al-Mumtahana','As-Saff','Al-Jumu\u2019a','Al-Munafiqun','At-Taghabun','At-Talaq','At-Tahrim','Al-Mulk','Al-Qalam','Al-Haqqa','Al-Ma\u2019arij','Nuh','Al-Jinn','Al-Muzzammil','Al-Muddaththir','Al-Qiyama','Al-Insan','Al-Mursalat','An-Naba','An-Nazi\u2019at','\u2019Abasa','At-Takwir','Al-Infitar','Al-Mutaffifin','Al-Inshiqaq','Al-Buruj','At-Tariq','Al-A\u2019la','Al-Ghashiya','Al-Fajr','Al-Balad','Ash-Shams','Al-Layl','Ad-Duha','Ash-Sharh','At-Tin','Al-\u2019Alaq','Al-Qadr','Al-Bayyina','Az-Zalzala','Al-\u2019Adiyat','Al-Qari\u2019a','At-Takathur','Al-\u2019Asr','Al-Humaza','Al-Fil','Quraysh','Al-Ma\u2019un','Al-Kawthar','Al-Kafirun','An-Nasr','Al-Masad','Al-Ikhlas','Al-Falaq','An-Nas'];
   const W2 = 'https://media.way2quran.com/';
   const pad = function(n){ return String(n).padStart(3,'0'); };
-  const ACH = [1,17,33,38,46,47,49,58,59,60,61,64,67,68,69,70,71,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114];
-  function w2(slug, name, riwayaPath, label){
-    return { k: slug + '-' + (riwayaPath||'warsh'), n: name, t: (label||'Warsh') + ' · 114 sourates', s: null,
-      u: function(n){ return [W2 + slug + '/' + riwayaPath + '/' + pad(n) + '.mp3', W2 + slug + '/' + riwayaPath + '/' + n + '.mp3']; } };
-  }
-  function mp3q(base, name, tag){
-    var key = 'mp3-' + String(name).toLowerCase().replace(/\s+/g,'-');
-    return { k: key, n: name, t: (tag||'Hafs') + ' · 114 sourates', s: null,
-      u: function(n){ var b = base.replace(/\/$/,''); return [b + '/' + pad(n) + '.mp3', b + '/' + n + '.mp3']; } };
-  }
-  // Saud Al-Fayez — enregistrements partiels (Internet Archive, Hafs)
-  const FAYEZ_FILES = {
-    1: '001%20%201%20%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D9%81%D8%A7%D8%AA%D8%AD%D8%A9%20%D9%85%D9%83%D8%B1%D8%B1%D8%A9%20%D8%A8%D8%B5%D9%88%D8%AA%20%D8%B3%D8%B9%D9%88%D8%AF%20%D8%A7%D9%84%D9%81%D8%A7%D9%8A%D8%B2.mp3',
-    2: '002%20%202%20%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%A8%D9%82%D8%B1%D8%A9%20%D8%A8%D8%B5%D9%88%D8%AA%20%D8%B3%D8%B9%D9%88%D8%AF%20%D8%A7%D9%84%D9%81%D8%A7%D9%8A%D8%B2%20%20Surah%20el%20baqarah%20saoud%20el%20fayz.mp3',
-    3: '003%20%203%20%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86%20%D8%AA%D9%84%D8%A7%D9%88%D8%A9%20%D8%AE%D8%A7%D8%B4%D8%B9%D8%A9%20%D8%A7%D9%84%D9%82%D8%A7%D8%B1%D8%A6%20%D8%B3%D8%B9%D9%88%D8%AF%20%D8%A7%D9%84%D9%81%D8%A7%D9%8A%D8%B2.mp3',
-    12: '012%20%2012%20%20%D8%B3%D9%88%D8%B1%D8%A9%20%D9%8A%D9%88%D8%B3%D9%81%20%D8%A8%D8%B5%D9%88%D8%AA%20%D8%A7%D9%84%D9%82%D8%A7%D8%B1%D8%A6%20%D8%B3%D8%B9%D9%88%D8%AF%20%D8%A7%D9%84%D9%81%D8%A7%D9%8A%D8%B2.mp3',
-    14: '014%20%2014%20%20%D8%AA%D9%84%D8%A7%D9%88%D9%87%20%D9%86%D8%AC%D8%AF%D9%8A%D8%A9%20%D9%85%D8%A7%20%D8%AA%D9%8A%D8%B3%D8%B1%20%D9%85%D9%86%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D8%B9%D9%88%D8%AF%20%D8%A7%D9%84%D9%81%D8%A7%D9%8A%D8%B2.mp3',
-    17: '017%20%2017%20%20%D8%AA%D9%84%D8%A7%D9%88%D8%A9%20%D9%85%D9%86%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D9%86%D8%AD%D9%84%20%D8%A8%D8%B5%D9%88%D8%AA%20%D8%A7%D9%84%D9%82%D8%A7%D8%B1%D8%A6%20%D8%B3%D8%B9%D9%88%D8%AF%20%D8%A7%D9%84%D9%81%D8%A7%D9%8A%D8%B2.mp3',
-    18: '018%20%2018%20%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D9%83%D9%87%D9%81%20%D8%A8%D8%B5%D9%88%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D8%B9%D9%88%D8%AF%20%D8%A7%D9%84%D9%81%D8%A7%D9%8A%D8%B2.mp3',
-    20: '020%20%2020%20%20%D8%A7%D9%84%D9%82%D8%A7%D8%B1%D8%A6%20%D8%B3%D8%B9%D9%88%D8%AF%20%D8%A7%D9%84%D9%81%D8%A7%D9%8A%D8%B2%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%B7%D9%80%D9%87.mp3',
-    23: '023%20%2023%20%20%D9%85%D9%86%20%D8%B1%D9%88%D8%A7%D8%A6%D8%B9%20%D8%A7%D9%84%D8%AA%D9%84%D8%A7%D9%88%D8%A7%D8%AA%20%D8%A7%D9%84%D8%AE%D8%A7%D8%B4%D8%B9%D8%A9%20%D8%A8%D8%B5%D9%88%D8%AA%20%D8%A7%D9%84%D9%82%D8%A7%D8%B1%D8%A6%20%D8%B3%D8%B9%D9%88%D8%AF%20%D8%A7%D9%84%D9%81%D8%A7%D9%8A%D8%B2%20%D9%85%D9%86%20%D8%B3%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D9%85%D8%A4%D9%85%D9%86%D9%88%D9%86.mp3'
-  };
-  const FAYEZ_SURAS = Object.keys(FAYEZ_FILES).map(Number).sort(function(a,b){return a-b;});
-  const FAYEZ_BASE = 'https://archive.org/download/20230901_202309/';
+  const ACH = [1,6,13,14,15,16,17,18,23,25,35,36,37,44,45,46,47,48,49,50,52,53,54,55,56,57,58,59,79,80,82,87,91,92,93,94,95,96];
+  function w2(slug, name){ return { k: slug, n: name, t: 'Warsh \u00b7 114 sourates', s: null, u: function(n){ return [W2 + slug + '/warsh-an-nafi/' + pad(n) + '.mp3', W2 + slug + '/warsh-an-nafi/' + n + '.mp3']; } }; }
+  // Récitateurs retirés car déjà présents dans la partie Qur'an (liste Hafs et/ou riwaya Warsh) :
+  //   Mishary Alafasy, Abdul Basit Abdus-Samad, Mahmoud Khalil Al-Husary, Ahmed Al-Haddad.
   const REC = [
-    // Hafs (absents de la section récitation principale)
-    { k: 'saud-fayez', n: 'Saud Al-Fayez', t: 'Hafs · ' + FAYEZ_SURAS.length + ' sourates', s: FAYEZ_SURAS,
-      u: function(n){ return FAYEZ_FILES[n] ? [FAYEZ_BASE + FAYEZ_FILES[n]] : []; } },
-    // Warsh (liens vérifiés)
-    { k: 'achoura', n: 'Abdul Muttalib Ibn Achoura', t: 'Warsh · Asbahani · ' + ACH.length + ' sourates', s: ACH,
-      u: function(n){ return ['https://archive.org/download/alfirdwsiy1433_gmt55735537yriyjdfjy54w454eryyiail_058_201709/' + pad(n) + '.mp3']; } },
-    w2('ahmed-al-haddad','Ahmed Al-Haddad','warsh-an-nafi','Warsh'),
-    w2('abdul-aziz-shym','Abdul Aziz Suhaim','warsh-an-nafi','Warsh'),
-    w2('ibrahim-al-dosari','Ibrahim Al-Dosari','warsh-an-nafi','Warsh'),
-    w2('hisham-al-haraz','Hisham Al-Haraz','warsh-an-nafi','Warsh'),
-    w2('abdulaziz-shukri','Abdulaziz Shukri','warsh-an-nafi','Warsh'),
-    // Qālūn
-    w2('ahmed-al-haddad','Ahmed Al-Haddad','qalun-an-nafi','Qālūn')
+    { k: 'achoura', n: 'Abdul Muttalib Ibn Achoura', t: 'Warsh \u00b7 Asbahani \u00b7 ' + ACH.length + ' sourates', s: ACH, u: function(n){ return ['https://podcasts.qurancentral.com/abdul-muttalib-ibn-achoura-asbahani/abdul-muttalib-ibn-achoura-' + pad(n) + '.mp3']; } },
+    w2('abdul-aziz-shym','Abdul Aziz Suhaim'), w2('bilal-saif','Bilal Saif'), w2('ibrahim-al-dosari','Ibrahim Al-Dosari'),
+    w2('younes-souilass','Younes Souilass'), w2('hisham-al-haraz','Hisham Al-Haraz'),
+    w2('abdulaziz-shukri','Abdulaziz Shukri'), w2('bilal-ben-mahmoud','Bilal Ben Mahmoud')
   ];
   let ri = 0, sn = 0, loop = false, rate = 1, active = false;
   const RATES = [0.75,1,1.25,1.5];
@@ -28897,9 +28927,9 @@ document.addEventListener('visibilitychange', function(){
     try{
       if(!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
       const m = navigator.mediaSession;
-      m.metadata = new MediaMetadata({ title: sn + '. ' + NM[sn-1], artist: REC[ri].n, album: 'Rihla · Audiothèque' });
+      m.metadata = new MediaMetadata({ title: sn + '. ' + NM[sn-1], artist: REC[ri].n, album: 'Rihla \u00b7 Warsh' });
       m.setActionHandler('play', function(){ const p = window.__rihlaPlayer; if(p) p.play().catch(function(){}); });
-      m.setActionHandler('pause', function(){ const p = window.__rihlaPlayer; if(p) p.pause(); });
+      m.setActionHandler('pause', function(){ const p = window.__rihlaPlayer; if(p) rihlaPause(p); });
       m.setActionHandler('nexttrack', function(){ const n = step(1); if(n) play(n, 0); });
       m.setActionHandler('previoustrack', function(){ const n = step(-1); if(n) play(n, 0); });
       rihlaBindSeekHandlers();
@@ -28910,11 +28940,7 @@ document.addEventListener('visibilitychange', function(){
     if(!n || !has(n)) return;
     const urls = REC[ri].u(n);
     if(t >= urls.length){ msg('Audio indisponible pour cette sourate.'); active = true; paint(); return; }
-    if(!active){
-      try{ if(window.roqyaStop) window.roqyaStop(); }catch(e){}
-      try{ if(typeof stopMushafAudio === 'function') stopMushafAudio(); }catch(e){}
-      active = true;
-    }
+    if(!active){ rihlaStopOthers('recit'); active = true; }
     msg(''); sn = n;
     const p = mushafGetPlayer();
     p.onended = function(){ if(loop) play(sn, 0); else { const nx = step(1); if(nx) play(nx, 0); else { active = true; paint(); } } };
@@ -28936,7 +28962,7 @@ document.addEventListener('visibilitychange', function(){
       if(active && sn && has(sn)) play(sn, 0); else paint();
     });
     $('rcList').addEventListener('click', function(e){ const li = e.target.closest('li'); if(!li) return; const n = Array.prototype.indexOf.call($('rcList').children, li) + 1; if(has(n)) play(n, 0); });
-    $('rcPlay').onclick = function(){ const p = window.__rihlaPlayer; if(active && p && p.src && !p.paused) p.pause(); else if(active && p && p.src) p.play().catch(function(){ play(sn, 0); }); else play(sn || step(1) || 1, 0); };
+    $('rcPlay').onclick = function(){ const p = window.__rihlaPlayer; if(active && p && p.src && !p.paused) rihlaPause(p); else if(active && p && p.src) p.play().catch(function(){ play(sn, 0); }); else play(sn || step(1) || 1, 0); };
     $('rcNext').onclick = function(){ const n = step(1); if(n) play(n, 0); };
     $('rcPrev').onclick = function(){ const n = step(-1); if(n) play(n, 0); };
     $('rcBack').onclick = function(){ const p = window.__rihlaPlayer; if(p && active) p.currentTime = Math.max(0, p.currentTime - 10); };
@@ -28958,14 +28984,7 @@ document.addEventListener('visibilitychange', function(){
   const SPEC = [[1,1,7],[2,255,255],[2,285,286],[3,26,27],[17,80,82],[112,1,4],[113,1,5],[114,1,6]];
   const ITEMS = [];
   SPEC.forEach(function(x){ for(let n = x[1]; n <= x[2]; n++) ITEMS.push({ s: x[0], a: n, g: OFF[x[0]] + n }); });
-  const FAYEZ_ROQYA = [
-    { title: 'الرقية الشرعية (كاملة)', file: '121%20%20%D8%B1%D9%82%D9%8A%D9%87%20%D8%B4%D8%B1%D8%B9%D9%8A%D9%87%20%D8%B3%D8%B9%D9%88%D8%AF%20%D8%A7%D9%84%D9%81%D8%A7%D9%8A%D8%B2.mp3' },
-    { title: 'رقية علاج السحر والمس والعين', file: '122%20%20%D8%A7%D9%84%D8%B1%D9%82%D9%8A%D8%A9%20%D8%A7%D9%84%D8%B4%D8%B1%D8%B9%D9%8A%D8%A9%20%D8%B3%D8%B9%D9%88%D8%AF%20%D8%A7%D9%84%D9%81%D8%A7%D9%8A%D8%B2%20%D9%84%D8%B9%D9%84%D8%A7%D8%AC%20%D8%A7%D9%84%D8%B3%D8%AD%D8%B1%20%D9%88%D8%A7%D9%84%D9%85%D8%B3%20%D9%88%D8%A7%D9%84%D8%B9%D9%8A%D9%86%20%D9%88%D8%A7%D9%84%D8%AD%D8%B3%D8%AF%20%D9%88%D8%B6%D9%8A%D9%82%20%D8%A7%D9%84%D9%86%D9%81%D8%B3%20%D9%88%D8%A7%D9%84%D8%AD%D8%B2%D9%86%20%D9%88%D8%A7%D9%84%D8%A7%D9%83%D8%AA%D8%A6%D8%A7%D8%A8.mp3' },
-    { title: 'رقية طاردة السحر والعين', file: '123%20%20%D8%A7%D9%84%D8%B1%D9%82%D9%8A%D8%A9%20%D8%A7%D9%84%D8%B4%D8%B1%D8%B9%D9%8A%D8%A9%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D8%B9%D9%88%D8%AF%20%D8%A7%D9%84%D9%81%D8%A7%D9%8A%D8%B2%20-%20%D8%B7%D8%A7%D8%B1%D8%AF%D8%A9%20%D8%A7%D9%84%D8%B3%D8%AD%D8%B1%20%D9%88%D8%A7%D9%84%D8%B9%D9%8A%D9%86.mp3' }
-  ];
-  const FAYEZ_BASE = 'https://archive.org/download/20230901_202309/';
-  const REC = [['alafasy','Mishary Alafasy'],['sudais','Abdul Rahman Al-Sudais'],['shuraim','Saud Al-Shuraim'],['maher','Maher Al-Muaiqly'],['ajamy','Ahmed Al-Ajmi'],['fayez','Saud Al-Fayez']];
-
+  const REC = [['alafasy','Mishary Alafasy'],['sudais','Abdul Rahman Al-Sudais'],['shuraim','Saud Al-Shuraim'],['maher','Maher Al-Muaiqly'],['ajamy','Ahmed Al-Ajmi']];
   const RATES = [0.75,1,1.25,1.5];
   let rec = 'alafasy', idx = 0, loop = true, rate = 1, active = false;
   try{ const k = localStorage.getItem('rihla_roqya_rec'); if(REC.some(function(r){ return r[0] === k; })) rec = k; }catch(e){}
@@ -28975,23 +28994,10 @@ document.addEventListener('visibilitychange', function(){
   const recName = function(){ return (REC.filter(function(r){ return r[0] === rec; })[0] || [])[1] || ''; };
 
   function urlsFor(it){
-    if(rec === 'fayez'){
-      const tr = FAYEZ_ROQYA[idx] || FAYEZ_ROQYA[0];
-      return tr ? [FAYEZ_BASE + tr.file] : [];
-    }
     const s = MUSHAF_AUDIO_SOURCES[rec] || {}, u = [];
     if(s.every) u.push('https://everyayah.com/data/' + s.every + '/' + pad(it.s) + pad(it.a) + '.mp3');
     if(s.net){ u.push('https://cdn.islamic.network/quran/audio/128/' + s.net + '/' + it.g + '.mp3'); u.push('https://cdn.islamic.network/quran/audio/64/' + s.net + '/' + it.g + '.mp3'); }
     return u;
-  }
-  function listLen(){ return rec === 'fayez' ? FAYEZ_ROQYA.length : ITEMS.length; }
-  function renderList(){
-    if(!$('rqList')) return;
-    if(rec === 'fayez'){
-      $('rqList').innerHTML = FAYEZ_ROQYA.map(function(tr, i){ return '<li data-fayez="'+i+'"><span>'+tr.title+'</span><span>MP3</span></li>'; }).join('');
-    } else {
-      $('rqList').innerHTML = ITEMS.map(function(it){ return '<li><span>' + NAMES[it.s] + '</span><span>' + it.s + ':' + it.a + '</span></li>'; }).join('');
-    }
   }
   function paint(){
     const p = window.__rihlaPlayer, playing = !!(p && active && !p.paused);
@@ -29011,11 +29017,10 @@ document.addEventListener('visibilitychange', function(){
     try{
       const it = ITEMS[idx];
       if('mediaSession' in navigator && typeof MediaMetadata !== 'undefined'){
-        var _title = (rec === 'fayez' && FAYEZ_ROQYA[idx]) ? ('Roqya · ' + FAYEZ_ROQYA[idx].title) : ('Roqya · ' + NAMES[it.s] + ' ' + it.a);
-        navigator.mediaSession.metadata = new MediaMetadata({ title: _title, artist: recName(), album: 'Rihla · الرقية الشرعية' });
+        navigator.mediaSession.metadata = new MediaMetadata({ title: 'Roqya · ' + NAMES[it.s] + ' ' + it.a, artist: recName(), album: 'Rihla · الرقية الشرعية' });
         const m = navigator.mediaSession;
         m.setActionHandler('play', function(){ const p = window.__rihlaPlayer; if(p) p.play().catch(function(){}); });
-        m.setActionHandler('pause', function(){ const p = window.__rihlaPlayer; if(p) p.pause(); });
+        m.setActionHandler('pause', function(){ const p = window.__rihlaPlayer; if(p) rihlaPause(p); });
         m.setActionHandler('nexttrack', function(){ go(idx + 1); });
         m.setActionHandler('previoustrack', function(){ go(idx - 1); });
         rihlaBindSeekHandlers();
@@ -29023,12 +29028,12 @@ document.addEventListener('visibilitychange', function(){
     }catch(e){}
   }
   function go(i, t){
-    if(i >= listLen()){ if(loop) i = 0; else { stopSelf(); return; } }
+    if(i >= ITEMS.length){ if(loop) i = 0; else { stopSelf(); return; } }
     if(i < 0) i = 0;
     t = t || 0;
-    const urls = urlsFor(ITEMS[i] || ITEMS[0] || {s:1,a:1,g:1});
+    const urls = urlsFor(ITEMS[i]);
     if(t >= urls.length){ go(i + 1, 0); return; }
-    if(!active){ try{ if(window.recitStop) window.recitStop(); if(typeof stopMushafAudio === 'function') stopMushafAudio(); }catch(e){} active = true; }
+    if(!active){ rihlaStopOthers('roqya'); active = true; }
     idx = i;
     const p = mushafGetPlayer();
     p.onended = function(){ go(idx + 1, 0); };
@@ -29041,7 +29046,7 @@ document.addEventListener('visibilitychange', function(){
   }
   function stopSelf(){
     const p = window.__rihlaPlayer;
-    if(p && active){ p.onended = p.onerror = p.ontimeupdate = p.onplay = p.onpause = null; try{ p.pause(); }catch(e){} }
+    if(p && active){ p.onended = p.onerror = p.ontimeupdate = p.onplay = p.onpause = null; rihlaPause(p); }
     active = false; paint();
   }
   window.roqyaStop = function(){ if(active){ const p = window.__rihlaPlayer; if(p){ p.onended = p.onerror = p.ontimeupdate = p.onplay = p.onpause = null; } active = false; paint(); } };
@@ -29050,15 +29055,14 @@ document.addEventListener('visibilitychange', function(){
     if(!$('rqPlay') || $('rqPlay').dataset.ready) return;
     $('rqPlay').dataset.ready = '1';
     $('rqReciters').innerHTML = REC.map(function(r){ return '<button class="rq-rec" data-k="' + r[0] + '">' + r[1] + '</button>'; }).join('');
-    renderList();
+    $('rqList').innerHTML = ITEMS.map(function(it){ return '<li><span>' + NAMES[it.s] + '</span><span>' + it.s + ':' + it.a + '</span></li>'; }).join('');
     $('rqReciters').addEventListener('click', function(e){
       const b = e.target.closest('.rq-rec'); if(!b) return;
       rec = b.dataset.k; try{ localStorage.setItem('rihla_roqya_rec', rec); }catch(_e){}
-      idx = 0; renderList(); paint();
-      if(active) go(0, 0);
+      if(active) go(idx, 0); else paint();
     });
     $('rqList').addEventListener('click', function(e){ const li = e.target.closest('li'); if(li) go(Array.prototype.indexOf.call($('rqList').children, li), 0); });
-    $('rqPlay').onclick = function(){ const p = window.__rihlaPlayer; if(active && p && !p.paused) p.pause(); else if(active && p && p.src) p.play().catch(function(){ go(idx, 0); }); else go(idx, 0); };
+    $('rqPlay').onclick = function(){ const p = window.__rihlaPlayer; if(active && p && !p.paused) rihlaPause(p); else if(active && p && p.src) p.play().catch(function(){ go(idx, 0); }); else go(idx, 0); };
     $('rqNext').onclick = function(){ go(idx + 1, 0); };
     $('rqPrev').onclick = function(){ go(idx - 1, 0); };
     $('rqBack').onclick = function(){ const p = window.__rihlaPlayer; if(p && active) p.currentTime = Math.max(0, p.currentTime - 10); };
@@ -29066,6 +29070,91 @@ document.addEventListener('visibilitychange', function(){
     $('rqLoop').onclick = function(){ loop = !loop; paint(); };
     $('rqRate').onclick = function(){ rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; const p = window.__rihlaPlayer; if(p && active){ p.defaultPlaybackRate = rate; p.playbackRate = rate; } paint(); };
     const sk = $('rqSeek');
+    sk.addEventListener('input', function(){ sk.dataset.drag = '1'; });
+    sk.addEventListener('change', function(){ delete sk.dataset.drag; const p = window.__rihlaPlayer; if(p && active && p.duration > 0) p.currentTime = p.duration * sk.value / 100; });
+    paint();
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+/* ===== Roqya complète · Saoud Al-Fayz (MP3) : même lecteur partagé => lecture écran verrouillé ===== */
+(function(){
+  const SRC = [
+    'https://archive.org/download/alrqa_hh/alrqa_hh.mp3',
+    'https://www.ashefaa.com/ruqia/saud-alfayez.mp3',
+    'https://archive.org/download/alrqa_hh/alrqa_hh.ogg'
+  ];
+  const RATES = [0.75,1,1.25,1.5];
+  let active = false, loop = false, rate = 1, ti = 0, savedPos = 0;
+  try{ loop = localStorage.getItem('rihla_fayz_loop') === '1'; }catch(e){}
+  const $ = function(id){ return document.getElementById(id); };
+  const fmt = function(x){ x = Math.floor(x || 0); const h = Math.floor(x/3600), m = Math.floor((x%3600)/60), s = x%60; return (h ? h + ':' + String(m).padStart(2,'0') : m) + ':' + String(s).padStart(2,'0'); };
+  function msg(t){ if($('fzMsg')) $('fzMsg').innerHTML = t || ''; }
+  function paint(){
+    const p = window.__rihlaPlayer, playing = !!(p && active && !p.paused);
+    if($('fzPlay')) $('fzPlay').textContent = playing ? '⏸' : '▶';
+    if($('fzRate')) $('fzRate').textContent = rate.toFixed(2).replace(/0$/,'') + 'x · Vitesse';
+    if($('fzLoop')) $('fzLoop').classList.toggle('on', loop);
+  }
+  function tick(){
+    const p = window.__rihlaPlayer; if(!p || !active) return;
+    if($('fzCur')) $('fzCur').textContent = fmt(p.currentTime);
+    if($('fzDur')) $('fzDur').textContent = fmt(isFinite(p.duration) ? p.duration : 0);
+    if($('fzSeek') && p.duration > 0 && !$('fzSeek').dataset.drag) $('fzSeek').value = String(p.currentTime / p.duration * 100);
+  }
+  function meta(){
+    try{
+      if(!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+      const m = navigator.mediaSession;
+      m.metadata = new MediaMetadata({ title: 'الرقية الشرعية', artist: 'Saoud Al-Fayz', album: 'Rihla · Roqya' });
+      m.setActionHandler('play', function(){ const p = window.__rihlaPlayer; if(p) p.play().catch(function(){}); });
+      m.setActionHandler('pause', function(){ const p = window.__rihlaPlayer; if(p) rihlaPause(p); });
+      // un seul fichier : pas de piste suivante/précédente (évite les anciennes commandes d'un autre lecteur)
+      try{ m.setActionHandler('nexttrack', null); }catch(e){}
+      try{ m.setActionHandler('previoustrack', null); }catch(e){}
+      rihlaBindSeekHandlers();
+    }catch(e){}
+  }
+  function start(t){
+    t = t || 0;
+    if(t >= SRC.length){
+      active = true; paint();
+      msg('Audio indisponible pour le moment. <a href="' + SRC[0] + '" target="_blank" rel="noopener" style="color:#e8c766">Ouvrir le MP3</a>');
+      return;
+    }
+    if(!active){ rihlaStopOthers('fayz'); active = true; }
+    msg(''); ti = t;
+    const p = mushafGetPlayer();
+    p.loop = loop;
+    p.onended = function(){ window.__rihlaWant = false; savedPos = 0; paint(); };
+    p.onerror = function(){ start(t + 1); };
+    p.ontimeupdate = tick; p.onplay = paint; p.onpause = paint;
+    p.src = SRC[t];
+    p.defaultPlaybackRate = rate; p.playbackRate = rate;
+    if(t === 0 && savedPos > 1){ const pos = savedPos; p.addEventListener('loadedmetadata', function(){ try{ p.currentTime = pos; }catch(e){} }, { once: true }); }
+    meta(); paint();
+    p.play().catch(function(e){ if(e && e.name !== 'AbortError' && e.name !== 'NotAllowedError') start(t + 1); });
+  }
+  window.fayzStop = function(){
+    if(!active) return;
+    const p = window.__rihlaPlayer;
+    if(p){ savedPos = p.currentTime || 0; p.onended = p.onerror = p.ontimeupdate = p.onplay = p.onpause = null; p.loop = false; }
+    active = false; paint();
+  };
+  function init(){
+    if(!$('fzPlay') || $('fzPlay').dataset.ready) return;
+    $('fzPlay').dataset.ready = '1';
+    $('fzPlay').onclick = function(){
+      const p = window.__rihlaPlayer;
+      if(active && p && p.src && !p.paused) rihlaPause(p);
+      else if(active && p && p.src && !p.error) p.play().catch(function(){ start(ti); });
+      else start(0);
+    };
+    $('fzBack').onclick = function(){ const p = window.__rihlaPlayer; if(p && active) p.currentTime = Math.max(0, p.currentTime - 10); };
+    $('fzFwd').onclick = function(){ const p = window.__rihlaPlayer; if(p && active && isFinite(p.duration)) p.currentTime = Math.min(p.duration, p.currentTime + 10); };
+    $('fzLoop').onclick = function(){ loop = !loop; try{ localStorage.setItem('rihla_fayz_loop', loop ? '1' : '0'); }catch(e){} const p = window.__rihlaPlayer; if(p && active) p.loop = loop; paint(); };
+    $('fzRate').onclick = function(){ rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; const p = window.__rihlaPlayer; if(p && active){ p.defaultPlaybackRate = rate; p.playbackRate = rate; } paint(); };
+    const sk = $('fzSeek');
     sk.addEventListener('input', function(){ sk.dataset.drag = '1'; });
     sk.addEventListener('change', function(){ delete sk.dataset.drag; const p = window.__rihlaPlayer; if(p && active && p.duration > 0) p.currentTime = p.duration * sk.value / 100; });
     paint();
@@ -29084,7 +29173,7 @@ function initMushafMediaSession(){
       else startMushafPlayback(mushafPlayIndex || 0);
     });
     media.setActionHandler('pause', function(){
-      if(mushafAudio) mushafAudio.pause();
+      if(mushafAudio) rihlaPause(mushafAudio);
       mushafPlaying = false;
       setMushafMediaPlaybackState('paused');
     });
@@ -29168,9 +29257,20 @@ function playMushafSurahMode(ayah, recName, gen, urlTry){
   audio.onended = function(){
     if(gen !== mushafPlayGen) return;
     mushafSurahSession = null;
-    // Conserver la lecture active et charger automatiquement la sourate suivante.
+    // Conserver la lecture active et passer à la sourate suivante.
     mushafPlaying = true;
-    mushafAdvanceToNextSurah(surahNum, gen);
+    // 1) On lance l'audio de la sourate suivante TOUT DE SUITE, sur le même élément, dans
+    //    le handler « ended » : indispensable pour que l'enchaînement marche écran verrouillé
+    //    (avant : play() n'était appelé qu'après plusieurs requêtes réseau => bloqué en arrière-plan).
+    const nextNum = surahNum >= 114 ? 1 : surahNum + 1;
+    let nextMeta = null;
+    try{ nextMeta = (typeof SURAHS !== 'undefined' && SURAHS && SURAHS.find(function(x){ return Number(x.number) === nextNum; })) || null; }catch(e){}
+    const nextAyah = { surah: nextNum, ayah: 1, global: 0, surahName: (nextMeta && nextMeta.englishName) || ('Sourate ' + nextNum) };
+    mushafPlayGen++;
+    const newGen = mushafPlayGen;
+    try{ playMushafSurahMode(nextAyah, recName, newGen); }catch(err){ console.error('Enchaînement sourate', err); }
+    // 2) Puis on charge la page du mushaf correspondante (affichage), sans relancer l'audio.
+    mushafAdvanceToNextSurah(surahNum, newGen);
   };
   audio.onerror = function(){
     if(gen !== mushafPlayGen || mushafAudio !== audio) return;
@@ -29188,6 +29288,8 @@ function playMushafSurahMode(ayah, recName, gen, urlTry){
 
   // Les sourates complètes sont lancées sans estimation d’offset par verset.
   // Cela évite les coupures et les sauts faux lorsque la diction du récitateur varie.
+  // play() immédiat : le navigateur démarre dès que les données arrivent. Attendre
+  // « loadedmetadata » faisait perdre le contexte de lecture en arrière-plan.
   const go = function(){
     if(gen !== mushafPlayGen) return;
     audio.play().catch(function(err){
@@ -29195,8 +29297,7 @@ function playMushafSurahMode(ayah, recName, gen, urlTry){
       if(infoEl) infoEl.textContent = t('play_blocked');
     });
   };
-  if(audio.readyState >= 1 && audio.duration) go();
-  else audio.addEventListener('loadedmetadata', go, { once: true });
+  go();
 }
 
 function playMushafAyahAt(idx, urlTry){
@@ -29251,6 +29352,18 @@ function playMushafAyahAt(idx, urlTry){
   setMushafMediaPlaybackState('playing');
 
   if(tryIndex >= urls.length){
+    // Aucune source ne répond pour ce verset : on saute, mais pas indéfiniment
+    // (hors-ligne, ça parcourait tout le Coran en boucle).
+    mushafFailStreak++;
+    if(mushafFailStreak > 3){
+      mushafFailStreak = 0;
+      mushafPlaying = false;
+      setMushafMediaPlaybackState('paused');
+      const btn0 = document.getElementById('mushafPlayBtn');
+      if(btn0) btn0.innerHTML = '<svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>';
+      if(infoEl) infoEl.textContent = 'Audio indisponible — vérifie ta connexion';
+      return;
+    }
     if(gen === mushafPlayGen) playMushafAyahAt(idx + 1, 0);
     return;
   }
@@ -29260,6 +29373,8 @@ function playMushafAyahAt(idx, urlTry){
   mushafAudio = audio;
   mushafAudioPool.add(audio);
   mushafPlaying = true;
+  // « playing » (et non « play ») : le compteur ne repart à zéro que quand le son démarre vraiment
+  audio.addEventListener('playing', function(){ mushafFailStreak = 0; }, { once: true });
   audio.onplay = function(){ mushafPlaying = true; setMushafMediaPlaybackState('playing'); };
   audio.onpause = function(){ if(mushafAudio === audio){ mushafPlaying = false; setMushafMediaPlaybackState('paused'); } };
 
@@ -29299,8 +29414,7 @@ function playMushafAyahAt(idx, urlTry){
 }
 
 function startMushafPlayback(idx){
-  if(window.roqyaStop) window.roqyaStop();
-  if(window.recitStop) window.recitStop();
+  rihlaStopOthers('mushaf');
   initMushafMediaSession(); rihlaBindSeekHandlers();
   if(!mushafAyahs || !mushafAyahs.length) return;
   const i = (typeof idx === 'number' && idx >= 0) ? idx : (mushafPlayIndex || 0);
@@ -29310,7 +29424,7 @@ function startMushafPlayback(idx){
 function toggleMushafPlay(){
   const btn = document.getElementById('mushafPlayBtn');
   if(mushafAudio && mushafPlaying && !mushafAudio.paused){
-    try{ mushafAudio.pause(); }catch(e){}
+    rihlaPause(mushafAudio);
     mushafPlaying = false;
     setMushafMediaPlaybackState('paused');
     if(btn) btn.innerHTML = '<svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>';
@@ -31053,70 +31167,22 @@ window.addEventListener('hashchange', function(){
 
 <script>
 /* ============================================================
-   RIHLA – FIX LECTEUR (pause bug + scroll libre)
+   RIHLA – scroll libre sur la barre du lecteur mushaf.
+   (L'ancien correctif attrapait le 1er <audio> de la page, c'est-à-dire l'adhan,
+   et lui appliquait la position de la barre du mushaf : supprimé.)
    ============================================================ */
-(function fixRihlaAudioPlayer(){
+(function fixRihlaPlayerBar(){
   function run(){
-    const audio = document.querySelector('.mushaf-bottom-bar audio')
-               || document.querySelector('#mushafAudio')
-               || document.querySelector('audio.mushaf-audio')
-               || document.querySelector('audio');
-    if (!audio) return;
-
-    let isUserPaused = false;
-
-    // Pause propre – empêche les re-déclenchements parasites
-    const onPause = function(){ isUserPaused = true; };
-    const onPlay  = function(){ isUserPaused = false; };
-    audio.addEventListener('pause', onPause);
-    audio.addEventListener('play', onPlay);
-
-    // Ne pas laisser timeupdate / ended forcer un état incohérent après pause
-    audio.addEventListener('timeupdate', function(){
-      if (isUserPaused) return;
-    });
-
-    // Scroll libre pendant la lecture (le sticky ne bloque plus)
     const bar = document.querySelector('.mushaf-bottom-bar');
-    if (bar) {
-      bar.style.touchAction = 'manipulation';
-      // Seuls les vrais contrôles captent les events
-      bar.querySelectorAll('button, input, .mb-chip, a').forEach(function(el){
-        el.style.pointerEvents = 'auto';
-        el.style.touchAction = 'manipulation';
-      });
-      // Passive pour ne pas empêcher le scroll de la page
-      bar.addEventListener('touchstart', function(e){
-        if (!e.target.closest('button, input, .mb-chip, a, label')) {
-          // laisse passer
-        }
-      }, { passive: true });
-    }
-
-    // Seek fiable sur le range
-    const range = document.querySelector('.mushaf-bottom-bar input[type=range]');
-    if (range) {
-      range.addEventListener('input', function(){
-        const t = parseFloat(range.value);
-        if (!isNaN(t) && isFinite(t)) {
-          try { audio.currentTime = t; } catch(e){}
-        }
-      });
-      range.addEventListener('change', function(){
-        const t = parseFloat(range.value);
-        if (!isNaN(t) && isFinite(t)) {
-          try { audio.currentTime = t; } catch(e){}
-        }
-      });
-    }
+    if (!bar) return;
+    bar.style.touchAction = 'manipulation';
+    bar.querySelectorAll('button, input, .mb-chip, a').forEach(function(el){
+      el.style.pointerEvents = 'auto';
+      el.style.touchAction = 'manipulation';
+    });
   }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', run);
-  } else {
-    run();
-  }
-  // Re-applique si le lecteur est monté plus tard (SPA)
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
   setTimeout(run, 1500);
   setTimeout(run, 4000);
 })();
